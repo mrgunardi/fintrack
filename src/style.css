@@ -1,0 +1,308 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #f3f6fb;
+  color: #172033;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #101827, #173d35);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  border-radius: 24px;
+  padding: 32px 25px;
+  box-shadow: 0 20px 60px #0003;
+}
+
+.brand-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 17px;
+  background: #147d5b;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.auth-card h1 {
+  margin: 18px 0 5px;
+  font-size: 30px;
+}
+
+.muted {
+  color: #8290a4;
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #dce3ec;
+  border-radius: 11px;
+  background: white;
+  outline: none;
+  color: #172033;
+}
+
+input:focus, select:focus {
+  border-color: #15966b;
+  box-shadow: 0 0 0 3px #15966b20;
+}
+
+.primary-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 11px;
+  background: #147d5b;
+  color: white;
+  font-weight: 700;
+}
+
+.primary-button:disabled {
+  opacity: .6;
+}
+
+.switch-auth {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 22px;
+}
+
+.switch-auth button {
+  border: none;
+  background: none;
+  color: #147d5b;
+  font-weight: 700;
+  margin-left: 5px;
+}
+
+.notice {
+  padding: 12px;
+  background: #e9f7f0;
+  color: #147d5b;
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.app-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar h1 {
+  color: #147d5b;
+  margin: 0;
+  font-size: 27px;
+}
+
+.topbar p {
+  margin: 6px 0;
+  color: #8290a4;
+  font-size: 12px;
+}
+
+.logout-button {
+  padding: 10px 15px;
+  border: 1px solid #dce3ec;
+  border-radius: 10px;
+  background: white;
+}
+
+.welcome {
+  margin: 32px 0 20px;
+}
+
+.welcome p {
+  color: #8290a4;
+  margin: 0;
+  font-size: 13px;
+}
+
+.welcome h2 {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.summary-card {
+  padding: 20px;
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 5px 20px #17203308;
+}
+
+.summary-card span {
+  display: block;
+  font-size: 12px;
+  color: #8290a4;
+  margin-bottom: 12px;
+}
+
+.summary-card strong {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.income {
+  color: #15966b;
+}
+
+.expense {
+  color: #e05b63;
+}
+
+.balance-card {
+  background: #147d5b;
+  color: white;
+}
+
+.balance-card span {
+  color: #d2eee2;
+}
+
+.content-card {
+  background: white;
+  margin-top: 20px;
+  padding: 23px;
+  border-radius: 17px;
+  box-shadow: 0 5px 20px #17203308;
+}
+
+.content-card h2 {
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+.transaction-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.transaction-form label {
+  margin-top: 12px;
+}
+
+.transaction-form .primary-button {
+  grid-column: 1 / -1;
+}
+
+.transaction-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.transaction-item p {
+  font-size: 12px;
+  color: #8290a4;
+  margin: 5px 0;
+}
+
+.transaction-item small {
+  color: #9aa5b5;
+}
+
+.transaction-value {
+  text-align: right;
+}
+
+.transaction-value strong {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.delete-button {
+  margin-top: 7px;
+  background: none;
+  border: none;
+  color: #e05b63;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #9aa5b5;
+  font-size: 12px;
+  padding: 30px 0;
+}
+
+@media (max-width: 650px) {
+  .app-page {
+    padding: 17px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    padding: 17px;
+  }
+
+  .transaction-form {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card {
+    padding: 27px 20px;
+  }
+}
