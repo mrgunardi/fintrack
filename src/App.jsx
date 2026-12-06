@@ -897,7 +897,7 @@ async function deleteSavingsGoal(goalId) {
         )}
 
         <footer className="app-footer">
-          DuitAfy © 2026 · Kelola uang, wujudkan impian.
+          DuitAfy © 2026 · Kelola uang, wujudkan impian
         </footer>
       </section>
     </main>
