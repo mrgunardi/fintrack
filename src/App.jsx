@@ -27,6 +27,14 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [isSignup, setIsSignup] = useState(false);
   const [transactions, setTransactions] = useState([]);
+  const [savingsGoals, setSavingsGoals] = useState([]);
+  const [savingsDeposits, setSavingsDeposits] = useState([]);
+  const [goalName, setGoalName] = useState("");
+  const [goalAmount, setGoalAmount] = useState("");
+  const [goalDeadline, setGoalDeadline] = useState("");
+  const [depositAmount, setDepositAmount] = useState("");
+  const [selectedGoal, setSelectedGoal] = useState("");
+  const [savingsLoading, setSavingsLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,6 +64,42 @@ export default function App() {
   useEffect(() => {
     if (session) loadTransactions();
   }, [session]);
+  useEffect(() => {
+  if (session) {
+    loadSavings();
+  } else {
+    setSavingsGoals([]);
+    setSavingsDeposits([]);
+  }
+}, [session]);
+
+async function loadSavings() {
+  setSavingsLoading(true);
+
+  const { data: goals, error: goalsError } = await supabase
+    .from("savings_goals")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const { data: deposits, error: depositsError } = await supabase
+    .from("savings_deposits")
+    .select("*")
+    .order("deposit_date", { ascending: false });
+
+  if (goalsError) {
+    setMessage(goalsError.message);
+  } else {
+    setSavingsGoals(goals || []);
+  }
+
+  if (depositsError) {
+    setMessage(depositsError.message);
+  } else {
+    setSavingsDeposits(deposits || []);
+  }
+
+  setSavingsLoading(false);
+}
 
   async function loadTransactions() {
     setLoading(true);
@@ -73,6 +117,70 @@ export default function App() {
 
     setLoading(false);
   }
+  
+async function addSavingsGoal(e) {
+  e.preventDefault();
+
+  if (!goalName.trim() || Number(goalAmount) <= 0) {
+    setMessage("Isi nama dan nominal target dengan benar.");
+    return;
+  }
+
+  setSavingsLoading(true);
+
+  const { error } = await supabase
+    .from("savings_goals")
+    .insert({
+      name: goalName.trim(),
+      target_amount: Number(goalAmount),
+      deadline: goalDeadline || null
+    });
+
+  setSavingsLoading(false);
+
+  if (error) {
+    setMessage(error.message);
+    return;
+  }
+
+  setGoalName("");
+  setGoalAmount("");
+  setGoalDeadline("");
+  setMessage("Target tabungan berhasil dibuat!");
+
+  await loadSavings();
+}
+
+async function addSavingsDeposit(e) {
+  e.preventDefault();
+
+  if (!selectedGoal || Number(depositAmount) <= 0) {
+    setMessage("Pilih target dan isi jumlah setoran.");
+    return;
+  }
+
+  setSavingsLoading(true);
+
+  const { error } = await supabase
+    .from("savings_deposits")
+    .insert({
+      goal_id: selectedGoal,
+      amount: Number(depositAmount)
+    });
+
+  setSavingsLoading(false);
+
+  if (error) {
+    setMessage(error.message);
+    return;
+  }
+
+  setDepositAmount("");
+  setMessage("Setoran berhasil ditambahkan!");
+
+  await loadSavings();
+}
+  
 
   async function handleAuth(e) {
     e.preventDefault();
@@ -305,6 +413,14 @@ export default function App() {
         >
           <span>↔</span> Transaksi
         </button>
+        
+        <button
+          className={activePage === "savings" ? "nav-item active" : "nav-item"}
+          onClick={() => setActivePage("savings")}
+        >
+          <span>◎</span> Target Tabungan
+        </button>
+        
 
         <p className="nav-label">KEUANGAN</p>
 
@@ -335,10 +451,13 @@ export default function App() {
         <header className="topbar">
           <div>
             <p className="eyebrow">PERSONAL FINANCE DASHBOARD</p>
-            <h1>
-              {activePage === "dashboard" ? "Dashboard" :
-               activePage === "transactions" ? "Transaksi" : "Analisis Keuangan"}
-            </h1>
+           
+          <h1>
+           {activePage === "dashboard" ? "Dashboard" :
+            activePage === "transactions" ? "Transaksi" :
+            activePage === "savings" ? "Target Tabungan" : "Analisis Keuangan"}
+          </h1>
+            
           </div>
           <button
             className="add-button"
@@ -549,6 +668,158 @@ export default function App() {
             />
           </section>
         )}
+        
+        {activePage === "savings" && (
+          <>
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Buat Target Tabungan</h2>
+                  <p>Tentukan impian dan nominal tabunganmu.</p>
+                </div>
+              </div>
+
+              <form onSubmit={addSavingsGoal} className="transaction-form">
+                <div>
+                  <label>Nama Target</label>
+                  <input
+                    type="text"
+                    value={goalName}
+                    onChange={(e) => setGoalName(e.target.value)}
+                    placeholder="Contoh: Beli Laptop"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label>Nominal Target (Rp)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={goalAmount}
+                    onChange={(e) => setGoalAmount(e.target.value)}
+                    placeholder="Contoh: 5000000"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label>Tanggal Target (Opsional)</label>
+                  <input
+                    type="date"
+                    value={goalDeadline}
+                    onChange={(e) => setGoalDeadline(e.target.value)}
+                  />
+                </div>
+
+                <button className="primary-button" disabled={savingsLoading}>
+                  Buat Target Tabungan
+                </button>
+              </form>
+            </section>
+
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Tambah Setoran</h2>
+                  <p>Catat uang yang kamu masukkan ke tabungan.</p>
+                </div>
+              </div>
+
+              {savingsGoals.length === 0 ? (
+                <p>Buat target tabungan terlebih dahulu.</p>
+              ) : (
+                <form onSubmit={addSavingsDeposit} className="transaction-form">
+                  <div>
+                    <label>Pilih Target</label>
+                    <select
+                      value={selectedGoal}
+                      onChange={(e) => setSelectedGoal(e.target.value)}
+                      required
+                    >
+                      <option value="">Pilih target tabungan</option>
+                      {savingsGoals.map((goal) => (
+                        <option key={goal.id} value={goal.id}>
+                          {goal.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label>Jumlah Setoran (Rp)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={depositAmount}
+                      onChange={(e) => setDepositAmount(e.target.value)}
+                      placeholder="Contoh: 100000"
+                      required
+                    />
+                  </div>
+
+                  <button className="primary-button" disabled={savingsLoading}>
+                    Simpan Setoran
+                  </button>
+                </form>
+              )}
+            </section>
+
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Target Tabungan Saya</h2>
+                  <p>Pantau perkembangan tabunganmu.</p>
+                </div>
+              </div>
+
+              {savingsLoading ? (
+                <p>Memuat data tabungan...</p>
+              ) : savingsGoals.length === 0 ? (
+                <p>Belum ada target tabungan.</p>
+              ) : (
+                <div className="summary-grid">
+                  {savingsGoals.map((goal) => {
+                    const saved = savingsDeposits
+                      .filter((deposit) => deposit.goal_id === goal.id)
+                      .reduce(
+                        (total, deposit) => total + Number(deposit.amount),
+                        0
+                      );
+
+                    const progress = Math.min(
+                      100,
+                      (saved / Number(goal.target_amount)) * 100
+                    );
+
+                    return (
+                      <article className="summary-card" key={goal.id}>
+                        <span>{goal.name}</span>
+                        <strong>{money(saved)}</strong>
+                        <small>dari {money(goal.target_amount)}</small>
+                        <div className="progress-track">
+                          <div
+                            className="progress-fill"
+                            style={{ width: `${progress}%` }}
+                          />
+                        </div>
+                        <small>{progress.toFixed(1)}% tercapai</small>
+                        {goal.deadline && (
+                          <small>
+                            Target: {new Date(
+                              goal.deadline + "T00:00:00"
+                            ).toLocaleDateString("id-ID")}
+                          </small>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+                                    
 
         {activePage === "analysis" && (
           <section className="panel">
