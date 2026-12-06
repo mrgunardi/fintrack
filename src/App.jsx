@@ -174,6 +174,43 @@ async function addSavingsDeposit(e) {
     setMessage(error.message);
     return;
   }
+  
+async function deleteSavingsGoal(goalId) {
+  const confirmed = window.confirm(
+    "Yakin ingin menghapus target ini beserta seluruh riwayat setorannya?"
+  );
+
+  if (!confirmed) return;
+
+  setSavingsLoading(true);
+
+  const { error: depositsError } = await supabase
+    .from("savings_deposits")
+    .delete()
+    .eq("goal_id", goalId);
+
+  if (depositsError) {
+    setMessage(depositsError.message);
+    setSavingsLoading(false);
+    return;
+  }
+
+  const { error } = await supabase
+    .from("savings_goals")
+    .delete()
+    .eq("id", goalId);
+
+  if (error) {
+    setMessage(error.message);
+    setSavingsLoading(false);
+    return;
+  }
+
+  setMessage("Target tabungan berhasil dihapus!");
+  await loadSavings();
+  setSavingsLoading(false);
+}
+  
 
   setDepositAmount("");
   setMessage("Setoran berhasil ditambahkan!");
@@ -811,6 +848,14 @@ async function addSavingsDeposit(e) {
                             ).toLocaleDateString("id-ID")}
                           </small>
                         )}
+                       
+                        <button
+                          className="delete-button"
+                          onClick={() => deleteSavingsGoal(goal.id)}
+                          disabled={savingsLoading}
+                        >
+                          Hapus Target
+                        </button>
                       </article>
                     );
                   })}
