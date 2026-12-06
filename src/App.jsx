@@ -623,4 +623,9 @@ function TransactionList({ transactions, onDelete, money, loading }) {
             <button className="delete-button" onClick={() => onDelete(item.id)}>
               Hapus
             </button>
-     
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}    
