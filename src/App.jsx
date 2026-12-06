@@ -176,6 +176,8 @@ async function addSavingsDeposit(e) {
   }
   
 async function deleteSavingsGoal(goalId) {
+  window.alert("Fungsi hapus berhasil dipanggil!");
+
   const confirmed = window.confirm(
     "Yakin ingin menghapus target ini beserta seluruh riwayat setorannya?"
   );
@@ -190,7 +192,7 @@ async function deleteSavingsGoal(goalId) {
     .eq("goal_id", goalId);
 
   if (depositsError) {
-    setMessage(depositsError.message);
+    window.alert("Gagal menghapus setoran: " + depositsError.message);
     setSavingsLoading(false);
     return;
   }
@@ -201,23 +203,16 @@ async function deleteSavingsGoal(goalId) {
     .eq("id", goalId);
 
   if (error) {
-    setMessage(error.message);
+    window.alert("Gagal menghapus target: " + error.message);
     setSavingsLoading(false);
     return;
   }
 
-  setMessage("Target tabungan berhasil dihapus!");
+  window.alert("Target tabungan berhasil dihapus!");
   await loadSavings();
   setSavingsLoading(false);
 }
-  
 
-  setDepositAmount("");
-  setMessage("Setoran berhasil ditambahkan!");
-
-  await loadSavings();
-}
-  
 
   async function handleAuth(e) {
     e.preventDefault();
